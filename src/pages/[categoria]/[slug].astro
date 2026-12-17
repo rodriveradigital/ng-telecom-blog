@@ -1,0 +1,196 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site, getCategoria } from '../../data/site';
+import {
+  getPosts,
+  postUrl,
+  tempoLeitura,
+  contarPalavras,
+  formatarData,
+  relacionados,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { categoria: post.data.categoria, slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const todos = await getPosts();
+const { Content, headings } = await render(post);
+const cat = getCategoria(post.data.categoria)!;
+const d = post.data;
+
+const caminho = postUrl(post);
+const url = `${site.url}${caminho}`;
+const toc = headings.filter((h) => h.depth === 2);
+const mais = relacionados(post, todos, 3);
+const minutos = tempoLeitura(post.body);
+const imagem = d.image ?? site.ogPadrao;
+
+const textoCompartilhar = encodeURIComponent(`${d.title} ${url}`);
+
+const artigo = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': `${url}#artigo`,
+  headline: d.title,
+  description: d.description,
+  inLanguage: site.idioma,
+  datePublished: d.date.toISOString(),
+  dateModified: (d.updated ?? d.date).toISOString(),
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  image: [new URL(imagem, site.url).href],
+  articleSection: cat.nome,
+  wordCount: contarPalavras(post.body),
+  keywords: d.keywords.join(', ') || undefined,
+  author: { '@type': 'Organization', name: d.autor, url: site.siteOficial },
+  publisher: {
+    '@type': 'Organization',
+    '@id': `${site.siteOficial}/#organizacao`,
+    name: site.nome,
+    logo: { '@type': 'ImageObject', url: `${site.url}/logo-ng-cor.png` },
+  },
+};
+const migalhas = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Blog', item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: cat.nome, item: `${site.url}/${cat.slug}/` },
+    { '@type': 'ListItem', position: 3, name: d.title, item: url },
+  ],
+};
+const faq = d.faq.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: d.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    }
+  : null;
+
+const faixa =
+  d.status !== 'publicado'
+    ? `Prévia local: este post está com status "${d.status}" e não será publicado.`
+    : undefined;
+---
+
+<Base
+  titulo={d.title}
+  descricao={d.description}
+  caminho={caminho}
+  imagem={imagem}
+  tipo="article"
+  publicado={d.date}
+  atualizado={d.updated ?? d.date}
+  secao={cat.nome}
+  noindex={d.status !== 'publicado'}
+  jsonLd={faq ? [artigo, migalhas, faq] : [artigo, migalhas]}
+  faixaPrevia={faixa}
+>
+  <article>
+    <header class="post__topo">
+      <div class="container">
+        <nav class="migalhas" aria-label="Você está em">
+          <ol>
+            <li><a href="/">Blog</a></li>
+            <li><a href={`/${cat.slug}/`}>{cat.nome}</a></li>
+            <li aria-current="page">{d.title}</li>
+          </ol>
+        </nav>
+
+        <div class="post__cabecalho">
+          <a class="selo" href={`/${cat.slug}/`}>{cat.nome}</a>
+          <h1>{d.title}</h1>
+          <p class="post__lide">{d.description}</p>
+
+          <div class="autor">
+            <span class="autor__avatar" aria-hidden="true">NG</span>
+            <div>
+              <span class="autor__nome">{d.autor}</span>
+              <p class="meta">
+                <time datetime={d.date.toISOString()}>{formatarData(d.date)}</time>
+                <span aria-hidden="true">·</span>
+                <span>{minutos} min de leitura</span>
+              </p>
+            </div>
+            <div class="compartilhar">
+              <span>Compartilhar</span>
+              <a href={`https://api.whatsapp.com/send?text=${textoCompartilhar}`} rel="noopener" target="_blank">WhatsApp</a>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} rel="noopener" target="_blank">Facebook</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {
+      d.image && (
+        <div class="container post__capa">
+          <Cover image={d.image} alt={d.imageAlt} categoria={d.categoria} eager />
+        </div>
+      )
+    }
+
+    <div class="container post__layout">
+      <div>
+        <div class="prosa">
+          <Content />
+        </div>
+
+        {
+          d.faq.length > 0 && (
+            <section class="faq" aria-labelledby="faq-titulo">
+              <h2 id="faq-titulo">Perguntas frequentes</h2>
+              {d.faq.map((f) => (
+                <details>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </section>
+          )
+        }
+
+        <CtaBand
+          mensagem={`Olá! Li o artigo "${d.title}" no blog da NG Telecom e gostaria de consultar a cobertura no meu endereço.`}
+        />
+      </div>
+
+      {
+        toc.length > 1 && (
+          <aside class="toc" aria-label="Neste artigo">
+            <h2>Neste artigo</h2>
+            <ol>
+              {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    mais.length > 0 && (
+      <section class="container mais" aria-labelledby="continue">
+        <h2 class="secao__titulo" id="continue">
+          <small>Mais para você</small>Continue lendo
+        </h2>
+        <div class="grade">
+          {mais.map((p) => <PostCard post={p} />)}
+        </div>
+      </section>
+    )
+  }
+</Base>

@@ -1,0 +1,43 @@
+---
+import { site, categorias, menuSite } from '../data/site';
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape">
+  <div class="container rodape__grade">
+    <div class="rodape__marca">
+      <img src="/logo-ng-branca.png" alt="NG Telecom" width="88" height="60" loading="lazy" />
+      <p>
+        Fibra óptica com preço justo e suporte de quem é daqui. Guias práticos para você tirar o
+        melhor da sua conexão.
+      </p>
+    </div>
+
+    <nav aria-label="Categorias do blog">
+      <h2>Categorias</h2>
+      <ul>
+        {categorias.map((c) => <li><a href={`/${c.slug}/`}>{c.nome}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-label="Site da NG">
+      <h2>NG Telecom</h2>
+      <ul>
+        {menuSite.map((i) => <li><a href={i.href}>{i.nome}</a></li>)}
+        <li><a href="/rss.xml">Feed RSS</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2>Fale com a NG</h2>
+      <ul>
+        <li><a href={site.telefoneTel}>{site.telefone}</a></li>
+        <li><a href={site.instagram} rel="noopener">Instagram</a></li>
+        <li><a href={site.facebook} rel="noopener">Facebook</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container rodape__base">
+    <span>© {ano} NG Telecom. Todos os direitos reservados.</span>
+  </div>
+</footer>

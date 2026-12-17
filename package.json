@@ -1,0 +1,30 @@
+{
+  "name": "ng-telecom-blog",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "validar": "node scripts/validar-post.mjs",
+    "prebuild": "node scripts/validar-post.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=ng-blog --branch=main",
+    "postdeploy": "node scripts/indexnow.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "wrangler": "^4.151.3"
+  }
+}

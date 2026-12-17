@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site, categorias, getCategoria } from '../../data/site';
+import { getPosts } from '../../lib/posts';
+
+export function getStaticPaths() {
+  return categorias.map((c) => ({ params: { categoria: c.slug } }));
+}
+
+const { categoria } = Astro.params;
+const cat = getCategoria(categoria!)!;
+const posts = (await getPosts()).filter((p) => p.data.categoria === cat.slug);
+
+const caminho = `/${cat.slug}/`;
+const colecao = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${cat.nome} | ${site.nomeBlog}`,
+  description: cat.descricao,
+  url: `${site.url}${caminho}`,
+  inLanguage: site.idioma,
+  isPartOf: { '@id': `${site.url}/#blog` },
+};
+const migalhas = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Blog', item: `${site.url}/` },
+    { '@type': 'ListItem', position: 2, name: cat.nome, item: `${site.url}${caminho}` },
+  ],
+};
+const faixa = site.mostrarRascunhos
+  ? 'Prévia local: aparecem posts de exemplo e rascunhos. Nada disto está publicado.'
+  : undefined;
+---
+
+<Base
+  titulo={cat.nome}
+  descricao={cat.descricao}
+  caminho={caminho}
+  jsonLd={[colecao, migalhas]}
+  noindex={posts.length === 0}
+  faixaPrevia={faixa}
+>
+  <section class="hero">
+    <div class="container hero__interno">
+      <span class="etiqueta">Categoria</span>
+      <h1>{cat.nome}</h1>
+      <p>{cat.descricao}</p>
+    </div>
+  </section>
+
+  <nav class="chips" aria-label="Categorias">
+    <div class="container chips__lista">
+      <a class="chip" href="/">Todos os artigos</a>
+      {
+        categorias.map((c) => (
+          <a class="chip" href={`/${c.slug}/`} aria-current={c.slug === cat.slug ? 'page' : undefined}>
+            {c.nome}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+
+  <div class="container">
+    <section class="secao" aria-label={`Artigos de ${cat.nome}`}>
+      {
+        posts.length === 0 ? (
+          <div class="vazio">
+            <strong>Os primeiros artigos desta categoria chegam em breve.</strong>
+            Veja os outros temas do blog nas categorias acima.
+          </div>
+        ) : (
+          <div class="grade">
+            {posts.map((p) => <PostCard post={p} destaque />)}
+          </div>
+        )
+      }
+    </section>
+
+    <CtaBand mensagem={`Olá! Estou lendo a categoria ${cat.nome} do blog da NG Telecom e gostaria de consultar a cobertura no meu endereço.`} />
+  </div>
+</Base>

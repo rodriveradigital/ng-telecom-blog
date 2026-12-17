@@ -1,0 +1,18 @@
+---
+import ListaHome from '../../components/ListaHome.astro';
+import { getPosts } from '../../lib/posts';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const total = Math.ceil(posts.slice(3).length / site.porPagina);
+  // Paginas 2 em diante (a pagina 1 e a home).
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({
+    params: { pagina: String(i + 2) },
+  }));
+}
+
+const { pagina } = Astro.params;
+---
+
+<ListaHome pagina={Number(pagina)} />

@@ -1,0 +1,28 @@
+---
+import { site, menuSite, ctaCobertura } from '../data/site';
+---
+
+<header class="topo">
+  <div class="container topo__linha">
+    <a class="topo__logo" href="/" aria-label="Blog NG Telecom, página inicial">
+      <img src="/logo-ng-branca.png" alt="NG Telecom" width="64" height="43" />
+      <span>Blog</span>
+    </a>
+
+    <nav class="topo__nav" aria-label="Navegação principal">
+      {menuSite.map((i) => <a href={i.href}>{i.nome}</a>)}
+    </nav>
+
+    <a class="btn btn--verde topo__cta" href={ctaCobertura}>Consultar cobertura</a>
+
+    <details class="topo__menu">
+      <summary aria-label="Abrir menu"><span></span><span></span><span></span></summary>
+      <div class="topo__painel">
+        <a href="/">Início do blog</a>
+        {menuSite.map((i) => <a href={i.href}>{i.nome}</a>)}
+        <a class="btn btn--verde" href={ctaCobertura}>Consultar cobertura</a>
+        <a class="topo__tel" href={site.telefoneTel}>{site.telefone}</a>
+      </div>
+    </details>
+  </div>
+</header>

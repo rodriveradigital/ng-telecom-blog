@@ -1,0 +1,21 @@
+---
+import { linkWhatsapp } from '../data/site';
+interface Props {
+  titulo?: string;
+  texto?: string;
+  mensagem: string;
+}
+const {
+  titulo = 'Quer fibra de verdade e suporte de quem é daqui?',
+  texto = 'Consulte a cobertura no seu endereço e fale com a equipe da NG pelo WhatsApp.',
+  mensagem,
+} = Astro.props;
+---
+
+<section class="cta-faixa" aria-label="Fale com a NG Telecom">
+  <div class="cta-faixa__texto">
+    <h2>{titulo}</h2>
+    <p>{texto}</p>
+  </div>
+  <a class="btn btn--dourado" href={linkWhatsapp(mensagem)} rel="noopener">Consultar cobertura</a>
+</section>

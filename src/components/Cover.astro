@@ -1,0 +1,31 @@
+---
+import { getCategoria } from '../data/site';
+interface Props {
+  image?: string;
+  alt?: string;
+  categoria: string;
+  eager?: boolean;
+}
+const { image, alt = '', categoria, eager = false } = Astro.props;
+const nomeCategoria = getCategoria(categoria)?.nome ?? '';
+---
+
+{
+  image ? (
+    <img
+      class="capa"
+      src={image}
+      alt={alt}
+      width="1200"
+      height="675"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  ) : (
+    <div class="capa capa--ph" role="img" aria-label={nomeCategoria}>
+      <svg viewBox="0 0 400 225" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-10 70 C 90 190 250 215 410 150" fill="none" stroke="#65B428" stroke-width="14" stroke-linecap="round" />
+      </svg>
+    </div>
+  )
+}

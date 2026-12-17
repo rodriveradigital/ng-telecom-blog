@@ -1,0 +1,28 @@
+---
+import Cover from './Cover.astro';
+import { getCategoria } from '../data/site';
+import { postUrl, tempoLeitura, formatarData, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  destaque?: boolean;
+}
+const { post, destaque = false } = Astro.props;
+const cat = getCategoria(post.data.categoria);
+---
+
+<article class:list={['card', { 'card--destaque': destaque }]}>
+  <a class="card__capa" href={postUrl(post)} tabindex="-1" aria-hidden="true">
+    <Cover image={post.data.image} alt={post.data.imageAlt} categoria={post.data.categoria} />
+  </a>
+  <div class="card__corpo">
+    <a class="selo" href={`/${post.data.categoria}/`}>{cat?.nome}</a>
+    <h3 class="card__titulo"><a href={postUrl(post)}>{post.data.title}</a></h3>
+    {destaque && <p class="card__resumo">{post.data.description}</p>}
+    <p class="meta">
+      <time datetime={post.data.date.toISOString()}>{formatarData(post.data.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{tempoLeitura(post.body)} min de leitura</span>
+    </p>
+  </div>
+</article>

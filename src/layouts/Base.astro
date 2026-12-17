@@ -1,0 +1,104 @@
+---
+import '@fontsource-variable/outfit';
+import '@fontsource-variable/nunito-sans';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  caminho: string;
+  imagem?: string;
+  tipo?: 'website' | 'article';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  publicado?: Date;
+  atualizado?: Date;
+  secao?: string;
+  faixaPrevia?: string;
+}
+
+const {
+  titulo,
+  descricao,
+  caminho,
+  imagem = site.ogPadrao,
+  tipo = 'website',
+  noindex = false,
+  jsonLd = [],
+  publicado,
+  atualizado,
+  secao,
+  faixaPrevia,
+} = Astro.props;
+
+const canonical = new URL(caminho, site.url).href;
+const tituloFinal = titulo.includes('NG Telecom') ? titulo : `${titulo} | ${site.nomeBlog}`;
+const robots =
+  !site.indexar || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+const og = new URL(imagem, site.url).href;
+
+const organizacao = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${site.siteOficial}/#organizacao`,
+  name: site.nome,
+  url: site.siteOficial,
+  logo: `${site.url}/logo-ng-cor.png`,
+  sameAs: [site.instagram, site.facebook],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: '+55-800-890-3939',
+    contactType: 'customer service',
+    areaServed: 'BR-PR',
+    availableLanguage: 'pt-BR',
+  },
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloFinal}</title>
+    <meta name="description" content={descricao} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#274B18" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.nomeBlog} href="/rss.xml" />
+
+    <meta property="og:type" content={tipo} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={tituloFinal} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:image" content={og} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.nomeBlog} />
+    {publicado && <meta property="article:published_time" content={publicado.toISOString()} />}
+    {atualizado && <meta property="article:modified_time" content={atualizado.toISOString()} />}
+    {secao && <meta property="article:section" content={secao} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={tituloFinal} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={og} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(organizacao)} />
+    {jsonLd.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    {faixaPrevia && <div class="faixa-previa" role="status">{faixaPrevia}</div>}
+    <Header />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "_leia": "Fila de temas do blog. A rotina pega o primeiro tema com situacao 'pendente', escreve o post em src/content/posts/ e troca para 'publicado AAAA-MM-DD' (com o campo slug). Quando restam menos de 3 pendentes, a propria rotina acrescenta 3 temas novos. Nao repita temas que ja existem no WordPress (ngtelecom.com.br/blog/): ver 'ja_no_wordpress'.",
+  "ja_no_wordpress": [
+    "internet-fibra-londrina", "velocidade-internet-casa", "melhorar-wifi-casa", "internet-fibra-mandaguari",
+    "wifi-6-vale-a-pena", "internet-jogos-online", "internet-300-600-900-mega", "fibra-ou-radio",
+    "teste-velocidade-internet", "mesh-ou-repetidor", "internet-home-office", "internet-streaming-4k",
+    "internet-apucarana", "wifi-24-ou-5-ghz", "instalacao-fibra-optica", "internet-lenta-muitos-mega",
+    "cabo-rede-gigabit", "videochamada-travando", "download-upload-ping-jitter", "internet-casa-conectada",
+    "internet-tv-combo", "trocar-provedor-internet", "internet-apartamento-londrina", "posicionar-pontos-mesh",
+    "interferencia-wifi", "posicionar-roteador", "lag-jogos-diagnostico"
+  ],
+  "temas": [
+    { "id": 1, "tema": "O que significam as luzes do roteador e da ONU de fibra", "keyword": "luzes do roteador", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 2, "tema": "Como proteger a rede Wi-Fi de casa: senha, nome da rede e atualização", "keyword": "proteger wi-fi", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 3, "tema": "Quantos aparelhos a internet de casa aguenta ao mesmo tempo", "keyword": "quantos aparelhos wi-fi", "categoria": "guias-praticos", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 4, "tema": "Como ler um contrato de internet: o que conferir antes de assinar", "keyword": "contrato de internet", "categoria": "planos-e-escolhas", "intencao": "comercial", "situacao": "pendente" },
+    { "id": 5, "tema": "Internet para estudar em casa: aulas online sem interrupção", "keyword": "internet para estudar", "categoria": "trabalho-e-diversao", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 6, "tema": "O que é latência (ping) e por que ela importa além da velocidade", "keyword": "o que é ping", "categoria": "guias-praticos", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 7, "tema": "Câmeras de segurança em casa: o que a internet precisa ter", "keyword": "internet para câmeras de segurança", "categoria": "trabalho-e-diversao", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 8, "tema": "Mudando de casa: como pedir internet no endereço novo sem ficar sem conexão", "keyword": "mudança de endereço internet", "categoria": "planos-e-escolhas", "intencao": "comercial", "situacao": "pendente" },
+    { "id": 9, "tema": "Internet em Mandaguari: o que considerar para escolher um provedor local", "keyword": "provedor de internet Mandaguari", "categoria": "internet-na-regiao", "intencao": "local", "situacao": "pendente" },
+    { "id": 10, "tema": "Internet em Londrina: como comparar provedores de fibra pelo que importa", "keyword": "provedor de internet Londrina", "categoria": "internet-na-regiao", "intencao": "local", "situacao": "pendente" },
+    { "id": 11, "tema": "Wi-Fi no quintal e na área externa: o que funciona", "keyword": "wi-fi área externa", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 12, "tema": "Smart TV travando: como saber se o problema é a internet ou a TV", "keyword": "smart tv travando", "categoria": "trabalho-e-diversao", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 13, "tema": "Como fazer backup de fotos na nuvem sem travar a internet de casa", "keyword": "backup na nuvem upload", "categoria": "guias-praticos", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 14, "tema": "Controle dos pais: como limitar o acesso das crianças na rede de casa", "keyword": "controle parental wi-fi", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 15, "tema": "Internet para pequenos negócios: o que um comércio precisa da conexão", "keyword": "internet para comércio", "categoria": "planos-e-escolhas", "intencao": "comercial", "situacao": "pendente" }
+  ]
+}

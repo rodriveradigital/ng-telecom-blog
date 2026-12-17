@@ -1,0 +1,113 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from './PostCard.astro';
+import CtaBand from './CtaBand.astro';
+import { site, categorias } from '../data/site';
+import { getPosts, paginar } from '../lib/posts';
+
+interface Props {
+  pagina: number;
+}
+const { pagina } = Astro.props;
+
+const posts = await getPosts();
+const destaques = pagina === 1 ? posts.slice(0, 3) : [];
+const resto = posts.slice(3);
+const { itens, total } = paginar(resto, pagina);
+
+const caminho = pagina === 1 ? '/' : `/pagina/${pagina}/`;
+const titulo = pagina === 1 ? site.titulo : `Todos os artigos, página ${pagina}`;
+
+const blog = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': `${site.url}/#blog`,
+  name: site.nomeBlog,
+  url: site.url,
+  description: site.descricao,
+  inLanguage: site.idioma,
+  publisher: { '@id': `${site.siteOficial}/#organizacao` },
+};
+
+const faixa = site.mostrarRascunhos
+  ? 'Prévia local: aparecem posts de exemplo e rascunhos. Nada disto está publicado.'
+  : undefined;
+---
+
+<Base
+  titulo={titulo}
+  descricao={site.descricao}
+  caminho={caminho}
+  jsonLd={[blog]}
+  faixaPrevia={faixa}
+  noindex={pagina > 1}
+>
+  <section class="hero">
+    <div class="container hero__interno">
+      <span class="etiqueta">Blog NG Telecom</span>
+      <h1>Conexão boa começa com informação.</h1>
+      <p>
+        Guias práticos para escolher sua internet, cuidar do Wi-Fi e aproveitar melhor cada momento
+        conectado.
+      </p>
+    </div>
+  </section>
+
+  <nav class="chips" aria-label="Categorias">
+    <div class="container chips__lista">
+      <a class="chip" href="/" aria-current={pagina === 1 ? 'page' : undefined}>Todos os artigos</a>
+      {categorias.map((c) => <a class="chip" href={`/${c.slug}/`}>{c.nome}</a>)}
+    </div>
+  </nav>
+
+  <div class="container">
+    {
+      posts.length === 0 ? (
+        <section class="secao">
+          <div class="vazio">
+            <strong>Os primeiros artigos chegam em breve.</strong>
+            Enquanto isso, conheça a NG no site oficial.
+          </div>
+        </section>
+      ) : (
+        <>
+          {destaques.length > 0 && (
+            <section class="secao" aria-labelledby="recentes">
+              <h2 class="secao__titulo" id="recentes">
+                <small>Em destaque</small>Artigos mais recentes
+              </h2>
+              <div class="grade">
+                {destaques.map((p) => <PostCard post={p} destaque />)}
+              </div>
+            </section>
+          )}
+
+          {itens.length > 0 && (
+            <section class="secao" aria-labelledby="todos">
+              <h2 class="secao__titulo" id="todos">
+                <small>Biblioteca</small>Todos os artigos
+              </h2>
+              <div class="grade">
+                {itens.map((p) => <PostCard post={p} />)}
+              </div>
+            </section>
+          )}
+
+          {total > 1 && (
+            <nav class="paginacao" aria-label="Paginação">
+              {Array.from({ length: total }, (_, i) => i + 1).map((n) =>
+                n === pagina ? (
+                  <span aria-current="page">{n}</span>
+                ) : (
+                  <a href={n === 1 ? '/' : `/pagina/${n}/`}>{n}</a>
+                ),
+              )}
+            </nav>
+          )}
+        </>
+      )
+    }
+
+    <CtaBand mensagem="Olá! Estou lendo o blog da NG Telecom e gostaria de consultar a cobertura no meu endereço." />
+  </div>
+</Base>

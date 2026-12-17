@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { categorias } from '../data/site';
+---
+
+<Base
+  titulo="Página não encontrada"
+  descricao="Não encontramos a página que você procurava. Veja os artigos do blog da NG Telecom."
+  caminho="/404/"
+  noindex
+>
+  <section class="hero">
+    <div class="container hero__interno">
+      <span class="etiqueta">Erro 404</span>
+      <h1>Essa página saiu do ar.</h1>
+      <p>O endereço pode ter mudado. Veja os artigos mais recentes ou escolha uma categoria.</p>
+    </div>
+  </section>
+  <div class="container secao">
+    <p><a class="btn btn--verde" href="/">Voltar ao blog</a></p>
+    <ul>
+      {categorias.map((c) => <li><a href={`/${c.slug}/`}>{c.nome}</a></li>)}
+    </ul>
+  </div>
+</Base>

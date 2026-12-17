@@ -1,0 +1,209 @@
+# Publica 1 post no blog da NG Telecom em cada segunda, quarta e sexta, sem depender de nenhum PC.
+# Projeto EXCLUSIVO da NG: repositorio, segredos, variaveis e projeto Cloudflare Pages proprios, sem nenhum
+# vinculo com sistemas de outros clientes ou da agencia.
+#
+# Divisao de trabalho (de proposito):
+#   - O Claude so ESCREVE o texto (ferramentas limitadas, sem terminal, sem acesso as chaves do Cloudflare).
+#   - Os passos fixos validam o estilo, geram a capa, publicam no Cloudflare Pages, fazem commit, conferem no ar
+#     e avisam o IndexNow. Se algum passo falhar, o proprio GitHub avisa por e-mail quem administra o repositorio.
+#
+# DUAS CHAVES DE SEGURANCA (Settings > Secrets and variables > Actions > Variables):
+#   BLOG_AUTOMACAO = on   sem isso o job nao roda (o repositorio nasce desligado, ate a estrutura ser validada)
+#   BLOG_INDEXAR   = 1    sem isso o blog fica noindex e com robots Disallow (nao aparece no Google)
+#
+# Segredos (todos criados so para a NG): ANTHROPIC_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Rodar na mao: aba Actions > "Blog NG, publicar 1 post" > Run workflow (marque "forcar" para escrever mesmo
+# que ja exista post de hoje).
+name: Blog NG, publicar 1 post (segunda, quarta e sexta)
+
+on:
+  schedule:
+    # 08:45 em Sao Paulo (UTC-3, sem horario de verao): 11:45 UTC.
+    - cron: '45 11 * * 1,3,5'
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: 'Escrever um post novo mesmo que ja exista um de hoje'
+        type: boolean
+        default: false
+
+concurrency:
+  group: blog-ng-publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TZ: America/Sao_Paulo
+  NG_BLOG_INDEXAR: ${{ vars.BLOG_INDEXAR }}
+
+jobs:
+  publicar:
+    if: ${{ vars.BLOG_AUTOMACAO == 'on' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Baixar o repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Conferir os segredos antes de gastar qualquer coisa
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          faltando=""
+          for nome in ANTHROPIC_API_KEY CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!nome}" ]; then faltando="$faltando $nome"; fi
+          done
+          if [ -n "$faltando" ]; then
+            echo "::error::Faltam segredos do repositorio:$faltando (Settings > Secrets and variables > Actions)"
+            exit 1
+          fi
+
+      - name: Instalar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Fontes para a capa (o gerador usa Arial e cai em Liberation Sans)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-liberation2 > /dev/null
+          fc-list | grep -ci liberation
+
+      - name: Restaurar o controle de envios do IndexNow
+        uses: actions/cache@v4
+        with:
+          path: .indexnow-hashes.json
+          key: indexnow-ng-${{ github.run_id }}
+          restore-keys: indexnow-ng-
+
+      - name: Estado do blog
+        id: estado
+        run: node scripts/blog-ci.mjs estado
+
+      - name: Decidir se precisa de post novo
+        id: decisao
+        run: |
+          if [ "${{ steps.estado.outputs.existe_hoje }}" != "true" ] || [ "${{ github.event.inputs.forcar }}" = "true" ]; then
+            echo "precisa_novo=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "precisa_novo=false" >> "$GITHUB_OUTPUT"
+            echo "Ja existe post de hoje no ar: nada a escrever."
+          fi
+
+      - name: Instalar o Claude Code
+        if: steps.decisao.outputs.precisa_novo == 'true'
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+
+      - name: Escrever o post com o Claude
+        id: escrever
+        if: steps.decisao.outputs.precisa_novo == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          { cat .github/prompts/blog-post.md; printf '\n\nDATA DE HOJE (Sao Paulo): %s\n' "${{ steps.estado.outputs.hoje }}"; } > /tmp/prompt.md
+          claude -p "$(cat /tmp/prompt.md)" \
+            --model claude-sonnet-5-5 \
+            --max-turns 45 \
+            --permission-mode acceptEdits \
+            --allowedTools "Read,Write,Edit,Glob,Grep,WebFetch,WebSearch" | tee /tmp/claude-resumo.txt
+
+      - name: Conferir o que mudou (barra arquivo fora do esperado)
+        id: mudou
+        env:
+          PRECISA_NOVO: ${{ steps.decisao.outputs.precisa_novo }}
+        run: node scripts/blog-ci.mjs alterados
+
+      - name: Validar o texto (regras de estilo e de marca da NG)
+        id: validar
+        if: steps.mudou.outputs.ha_post == 'true'
+        continue-on-error: true
+        run: |
+          IFS=',' read -ra LISTA <<< "${{ steps.mudou.outputs.slugs }}"
+          rc=0
+          for s in "${LISTA[@]}"; do node scripts/validar-post.mjs "$s" 2>&1 | tee -a /tmp/validacao.txt || rc=1; done
+          exit $rc
+
+      - name: Pedir ao Claude para corrigir (so se a validacao reprovou)
+        if: steps.mudou.outputs.ha_post == 'true' && steps.validar.outcome == 'failure' && steps.escrever.outcome == 'success'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          { cat .github/prompts/blog-corrigir.md; cat /tmp/validacao.txt; } > /tmp/prompt2.md
+          claude -p "$(cat /tmp/prompt2.md)" \
+            --model claude-sonnet-5-5 \
+            --max-turns 20 \
+            --permission-mode acceptEdits \
+            --allowedTools "Read,Edit,Glob,Grep"
+
+      - name: Validar de novo (se falhar aqui, nada e publicado)
+        if: steps.mudou.outputs.ha_post == 'true' && steps.validar.outcome == 'failure'
+        run: |
+          IFS=',' read -ra LISTA <<< "${{ steps.mudou.outputs.slugs }}"
+          for s in "${LISTA[@]}"; do node scripts/validar-post.mjs "$s"; done
+
+      - name: Gerar as capas que faltam
+        if: steps.mudou.outputs.ha_post == 'true'
+        env:
+          SLUGS: ${{ steps.mudou.outputs.slugs }}
+        run: |
+          for s in ${SLUGS//,/ }; do
+            node scripts/gen-capa.mjs --slug="$s"
+            test -f "public/capas/$s.jpg"
+          done
+
+      - name: Publicar no Cloudflare Pages (npm run deploy)
+        if: steps.mudou.outputs.ha_post == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy
+
+      # Commit logo depois do deploy: o post ja esta no ar e precisa estar no Git, senao o proximo deploy
+      # (feito de qualquer maquina) apagaria o post do site.
+      - name: Conferir arquivos e montar o commit
+        if: steps.mudou.outputs.ha_post == 'true'
+        run: node scripts/blog-ci.mjs alterados
+
+      - name: Commit e push
+        if: steps.mudou.outputs.ha_post == 'true'
+        run: |
+          git config user.name "Blog NG Telecom (automacao)"
+          git config user.email "blog-ng-automacao@users.noreply.github.com"
+          xargs -a /tmp/caminhos.txt git add --
+          git commit -F /tmp/commit-msg.txt
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Conferir no ar (200, RSS e noindex)
+        if: steps.mudou.outputs.ha_post == 'true'
+        env:
+          SLUGS: ${{ steps.mudou.outputs.slugs }}
+        run: |
+          rm -f /tmp/urls.txt
+          for s in ${SLUGS//,/ }; do
+            node scripts/blog-ci.mjs verificar "$s"
+          done
+
+      - name: Mostrar o que foi escrito (so em falha, para nao perder o texto)
+        if: failure()
+        run: |
+          git status --short || true
+          for f in $(git ls-files --others --modified --exclude-standard src/content/posts | grep '\.md$' || true); do
+            echo "=================== $f"
+            cat "$f"
+          done
