@@ -12,6 +12,7 @@
 #   BLOG_INDEXAR   = 1    sem isso o blog fica noindex e com robots Disallow (nao aparece no Google)
 #
 # Segredos (todos criados so para a NG): ANTHROPIC_API_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
+# Opcional: PEXELS_API_KEY (fotos das capas; sem ele a capa sai so com a marca).
 # Rodar na mao: aba Actions > "Blog NG, publicar 1 post" > Run workflow (marque "forcar" para escrever mesmo
 # que ja exista post de hoje).
 name: Blog NG, publicar 1 post (segunda, quarta e sexta)
@@ -160,7 +161,9 @@ jobs:
         if: steps.mudou.outputs.ha_post == 'true'
         env:
           SLUGS: ${{ steps.mudou.outputs.slugs }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
+          if [ -z "$PEXELS_API_KEY" ]; then echo "::warning::Sem PEXELS_API_KEY: a capa sai sem foto"; fi
           for s in ${SLUGS//,/ }; do
             node scripts/gen-capa.mjs --slug="$s"
             test -f "public/capas/$s.jpg"

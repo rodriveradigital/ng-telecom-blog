@@ -19,6 +19,7 @@ const posts = defineCollection({
     status: z.enum(['exemplo', 'rascunho', 'publicado']).default('rascunho'),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
+    imageQuery: z.string().optional(),
     keywords: z.array(z.string()).default([]),
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     autor: z.string().default('Equipe NG Telecom'),

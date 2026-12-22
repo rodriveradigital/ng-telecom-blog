@@ -1,5 +1,5 @@
 /* Blog NG Telecom. Paleta e regras do Brand Style Guide da NG Telecom.
-   Verde #65B428 (acao) | Verde escuro #274B18 (institucional) | Dourado #E8C52A (so CTA principal)
+   Verde #65B428 (acao) | Verde escuro #274B18 (institucional) | Dourado #E8C52A (CTA principal e arco decorativo)
    Preto #1E1E1E | Cinza-azulado #737C99 (apoio) | Off-white #F1F1F1.
    Tipografia: Outfit nos titulos. O corpo usa Nunito Sans no lugar da Ample Soft Pro
    (fonte comercial): troque --fonte-corpo quando os arquivos da Ample estiverem disponiveis. */
@@ -260,9 +260,9 @@ h4 {
   right: -40px;
   bottom: -34px;
   width: min(38vw, 440px);
-  opacity: 0.55;
+  opacity: 1;
   aspect-ratio: 2.2;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 200'%3E%3Cpath d='M0 40 C 90 170 280 200 440 130' fill='none' stroke='%2365B428' stroke-width='16' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E")
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 200'%3E%3Cpath d='M10 40 C 90 170 280 200 440 130' fill='none' stroke='%23E8C52A' stroke-width='16' stroke-linecap='round' opacity='.9'/%3E%3C/svg%3E")
     no-repeat center / contain;
   pointer-events: none;
 }

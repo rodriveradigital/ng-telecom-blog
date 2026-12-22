@@ -11,7 +11,7 @@ segunda, quarta e sexta, 08:45 (São Paulo), GitHub Actions
   3. Claude Code (Sonnet) escreve 1 post a partir da pauta  ->  src/content/posts/<slug>.md
   4. conferência de arquivos: só post, capa e pauta podem mudar; data tem de ser a de hoje
   5. validador de estilo e marca (scripts/validar-post.mjs)  ->  se reprovar, 1 rodada de correção; se reprovar de novo, NADA é publicado
-  6. gera a capa de marca (scripts/gen-capa.mjs)
+  6. gera a capa: foto do Pexels pelo tema (imageQuery) ou, sem foto, capa de marca (scripts/gen-capa.mjs)
   7. build + deploy no Cloudflare Pages (projeto ng-blog)
   8. commit e push do post no Git
   9. confere no ar (200, RSS, noindex coerente) e avisa o IndexNow
@@ -40,7 +40,7 @@ Ordem sugerida de liberação, depois da validação: (1) ligar `BLOG_AUTOMACAO`
 | `pauta/pauta.json` | Fila de temas; a rotina repõe 3 temas quando restam menos de 3 |
 | `scripts/validar-post.mjs` | Validador (SEO e marca); roda também antes de todo build |
 | `scripts/blog-ci.mjs` | Passos fixos: estado, conferência de arquivos, verificação no ar |
-| `scripts/gen-capa.mjs` | Capa 1200x675 com o visual da NG |
+| `scripts/gen-capa.mjs` | Capa 1200x675: foto do Pexels ou capa com o visual da NG |
 | `scripts/indexnow.mjs` | Aviso ao Bing, só com `BLOG_INDEXAR=1` |
 | `scripts/aprovar.mjs` | Opcional: fluxo manual para posts escritos à mão com `status: rascunho` |
 
@@ -62,6 +62,6 @@ Ordem sugerida de liberação, depois da validação: (1) ligar `BLOG_AUTOMACAO`
 ## Pendências conhecidas
 
 - **Blog antigo no WordPress** (`ngtelecom.com.br/blog/`, mais de 25 artigos nos mesmos temas): decidir entre migrar, redirecionar ou manter os dois antes de ligar `BLOG_INDEXAR`.
-- **Capas:** hoje são capas de marca com o título. Fotos reais (pessoas em situações reais, como pede o guia) podem ser acrescentadas depois.
+- **Capas:** foto do banco gratuito Pexels, escolhida pelo `imageQuery` do post (segredo `PEXELS_API_KEY`). Sem chave ou sem resultado, sai a capa de marca. A origem de cada foto fica em `pauta/fotos.json`. Fotos próprias da NG podem substituir o arquivo em `public/capas/`.
 - **Fonte do corpo:** Nunito Sans no lugar da Ample Soft Pro (comercial, sem arquivo).
 - **Analítica** (GA4, Pixel, Clarity): campos vazios em `src/data/site.ts` até a NG validar os IDs.

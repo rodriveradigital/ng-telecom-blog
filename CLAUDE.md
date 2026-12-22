@@ -47,7 +47,7 @@ Proibidas em qualquer texto: "vamos mergulhar", "mergulhe fundo", "no mundo de h
 - FAQ no frontmatter com 3 a 4 perguntas e resposta direta.
 - Mínimo de 2 links internos para posts que EXISTEM (`/<categoria>/<slug>/`) e 1 link para o site oficial (`https://ngtelecom.com.br/...`). Confira o arquivo antes de linkar.
 - Fecho curto com convite para consultar a cobertura. O botão de CTA com o WhatsApp é adicionado pelo layout; não repita o número no texto.
-- Frontmatter igual ao dos posts publicados: `title`, `description`, `categoria`, `date` (AAAA-MM-DD, a data de hoje), `status: publicado`, `keywords`, `faq`, `image` e `imageAlt` (a capa é gerada depois; não crie a imagem).
+- Frontmatter igual ao dos posts publicados: `title`, `description`, `categoria`, `date` (AAAA-MM-DD, a data de hoje), `status: publicado`, `keywords`, `faq`, `image`, `imageQuery` (cena em inglês para a foto de capa) e `imageAlt` (a capa é gerada depois; não crie a imagem).
 
 ## Fatos e fontes
 
