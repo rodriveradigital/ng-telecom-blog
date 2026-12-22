@@ -12,9 +12,7 @@
     "prebuild": "node scripts/validar-post.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name=ng-blog --branch=main",
-    "postdeploy": "node scripts/indexnow.mjs"
+    "check": "astro check"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
@@ -23,8 +21,5 @@
     "@fontsource-variable/outfit": "^5.3.1",
     "astro": "^7.5.2",
     "sharp": "^0.35.6"
-  },
-  "devDependencies": {
-    "wrangler": "^4.151.3"
   }
 }

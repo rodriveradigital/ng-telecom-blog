@@ -1,0 +1,96 @@
+# Publica o blog no GitHub Pages a cada envio para o main.
+# Quem escreve os artigos e uma rotina do Claude na nuvem (.github/prompts/blog-post.md), que valida e envia o texto.
+# Aqui so ha passos fixos: capa, build (com o validador), publicacao, conferencia no ar e IndexNow.
+#   Variavel BLOG_INDEXAR = 1   libera o Google (sem isso: noindex e robots Disallow)
+#   Segredo PEXELS_API_KEY      opcional, fotos das capas (sem ele a capa sai so com a marca)
+name: Publicar o blog
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-blog
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+env:
+  TZ: America/Sao_Paulo
+  NG_BLOG_INDEXAR: ${{ vars.BLOG_INDEXAR }}
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fontes para a capa de marca
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-liberation2 > /dev/null
+
+      - name: Validar o texto (se falhar, nada e publicado)
+        run: node scripts/validar-post.mjs
+
+      - name: Gerar as capas que faltam
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          if [ -z "$PEXELS_API_KEY" ]; then echo "::warning::Sem PEXELS_API_KEY: capa sem foto"; fi
+          node scripts/gen-capa.mjs --faltando
+
+      - name: Guardar as capas novas no repositorio
+        run: |
+          git add -A public/capas pauta 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "Blog NG Telecom (automacao)"
+          git config user.email "blog-ng-automacao@users.noreply.github.com"
+          git commit -q -m "Capas dos artigos novos"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Restaurar o controle de envios do IndexNow
+        uses: actions/cache@v4
+        with:
+          path: .indexnow-hashes.json
+          key: indexnow-ng-${{ github.run_id }}
+          restore-keys: indexnow-ng-
+
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Conferir no ar (so depois que o DNS existir)
+        run: |
+          if ! getent hosts blog.ngtelecom.com.br > /dev/null; then
+            echo "::warning::blog.ngtelecom.com.br ainda nao tem DNS: conferencia pulada"
+            exit 0
+          fi
+          curl -fsS --retry 6 --retry-delay 10 --retry-all-errors -o /dev/null https://blog.ngtelecom.com.br/
+
+      - name: Avisar o IndexNow
+        run: node scripts/indexnow.mjs

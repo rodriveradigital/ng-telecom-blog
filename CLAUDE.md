@@ -58,4 +58,4 @@ Proibidas em qualquer texto: "vamos mergulhar", "mergulhe fundo", "no mundo de h
 
 ## Isolamento
 
-Este projeto é exclusivo da NG Telecom: tem repositório, segredos, variáveis e projeto Cloudflare Pages próprios. Não leia nem altere nada de outros projetos ou clientes, e não use chaves ou sistemas de terceiros.
+Este projeto é exclusivo da NG Telecom: tem repositório, segredos e variáveis próprios. Não leia nem altere nada de outros projetos ou clientes, e não use chaves ou sistemas de terceiros.

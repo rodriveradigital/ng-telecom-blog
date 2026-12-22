@@ -1,5 +1,5 @@
-// Passos fixos da publicacao automatica do blog da NG no GitHub Actions (.github/workflows/blog-3-por-semana.yml).
-// O Claude so escreve o texto do post; tudo que mexe em chave, deploy, commit e Hub passa por aqui e pelo workflow.
+// Passos fixos usados pela rotina do Claude que escreve os posts (.github/prompts/blog-post.md).
+// A publicacao em si e feita por .github/workflows/publicar.yml.
 // Projeto exclusivo da NG. Sem dependencias: roda com o Node do proprio runner.
 //
 // Uso:
@@ -96,7 +96,7 @@ function alterados() {
         : `Publica ${posts.length} posts: ${posts.map((p) => p.titulo).join('; ')}`;
     fs.writeFileSync(
       path.join(TMP, 'commit-msg.txt'),
-      `${titulo}\n\nPublicado pela rotina do GitHub Actions (blog 3 por semana): texto escrito pelo Claude, validado com as regras de estilo do projeto, publicado no Cloudflare Pages e conferido no ar.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\n`,
+      `${titulo}\n`,
     );
     fs.writeFileSync(path.join(TMP, 'caminhos.txt'), arquivos.join('\n') + '\n');
   }
