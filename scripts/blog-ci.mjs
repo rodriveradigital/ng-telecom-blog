@@ -55,7 +55,7 @@ function estado() {
 const PERMITIDO = [
   /^src\/content\/posts\/[^/]+\.md$/,
   /^public\/capas\/[^/]+\.jpg$/,
-  /^pauta\/(pauta|fotos)\.json$/,
+  /^pauta\/pauta\.json$/,
 ];
 
 function mudancas() {

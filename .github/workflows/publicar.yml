@@ -2,7 +2,6 @@
 # Quem escreve os artigos e uma rotina do Claude na nuvem (.github/prompts/blog-post.md), que valida e envia o texto.
 # Aqui so ha passos fixos: capa, build (com o validador), publicacao, conferencia no ar e IndexNow.
 #   Variavel BLOG_INDEXAR = 1   libera o Google (sem isso: noindex e robots Disallow)
-#   Segredo PEXELS_API_KEY      opcional, fotos das capas (sem ele a capa sai so com a marca)
 name: Publicar o blog
 
 on:
@@ -52,11 +51,7 @@ jobs:
         run: node scripts/validar-post.mjs
 
       - name: Gerar as capas que faltam
-        env:
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-        run: |
-          if [ -z "$PEXELS_API_KEY" ]; then echo "::warning::Sem PEXELS_API_KEY: capa sem foto"; fi
-          node scripts/gen-capa.mjs --faltando
+        run: node scripts/gen-capa.mjs --faltando
 
       - name: Guardar as capas novas no repositorio
         run: |

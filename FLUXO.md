@@ -11,7 +11,7 @@ segunda, quarta e sexta de manhã: rotina do Claude na nuvem (.github/prompts/bl
 
 a cada envio para o main: GitHub Actions (.github/workflows/publicar.yml)
   3. valida de novo (se falhar, nada é publicado e o GitHub avisa por e-mail)
-  4. gera a capa: foto do Pexels (imageQuery) ou capa de marca
+  4. gera a capa de marca (título, ícone do tema, categoria)
   5. monta o site, publica no GitHub Pages, confere no ar e avisa o IndexNow
 ```
 
@@ -20,7 +20,6 @@ a cada envio para o main: GitHub Actions (.github/workflows/publicar.yml)
 | Item no repositório | Efeito |
 |---|---|
 | Variável `BLOG_INDEXAR=1` | Sem isso o blog fica `noindex` e não aparece no Google |
-| Segredo `PEXELS_API_KEY` | Opcional: fotos nas capas |
 
 Para pausar as publicações, desligue a rotina em claude.ai.
 
@@ -38,6 +37,6 @@ GitHub Pages com domínio próprio `blog.ngtelecom.com.br`. No DNS da NG: CNAME 
 ## Pendências conhecidas
 
 - **Blog antigo no WordPress** (`ngtelecom.com.br/blog/`, mais de 25 artigos nos mesmos temas): decidir entre migrar, redirecionar ou manter os dois antes de ligar `BLOG_INDEXAR`.
-- **Capas:** foto do banco gratuito Pexels, escolhida pelo `imageQuery` do post (segredo `PEXELS_API_KEY`). Sem chave ou sem resultado, sai a capa de marca. A origem de cada foto fica em `pauta/fotos.json`. Fotos próprias da NG podem substituir o arquivo em `public/capas/`.
+- **Capas:** arte própria gerada pelo `scripts/gen-capa.mjs`. Fotos próprias da NG podem substituir o arquivo em `public/capas/`.
 - **Fonte do corpo:** Nunito Sans no lugar da Ample Soft Pro (comercial, sem arquivo).
 - **Analítica** (GA4, Pixel, Clarity): campos vazios em `src/data/site.ts` até a NG validar os IDs.

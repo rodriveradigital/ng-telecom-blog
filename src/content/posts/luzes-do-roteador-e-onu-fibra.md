@@ -19,7 +19,6 @@ faq:
   - q: "Posso apertar o botão Reset para resolver?"
     a: "Evite. Em muitos roteadores, segurar esse botão apaga as configurações, como o nome da rede e a senha. Para reiniciar, desligue da tomada e ligue de novo."
 image: /capas/luzes-do-roteador-e-onu-fibra.jpg
-imageQuery: "person checking wifi router home"
 imageAlt: "Pessoa conferindo o roteador de internet em casa"
 ---
 
