@@ -11,7 +11,7 @@
   ],
   "temas": [
     { "id": 1, "tema": "O que significam as luzes do roteador e da ONU de fibra", "keyword": "luzes do roteador", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "publicado 2026-12-22", "slug": "luzes-do-roteador-e-onu-fibra" },
-    { "id": 2, "tema": "Como proteger a rede Wi-Fi de casa: senha, nome da rede e atualização", "keyword": "proteger wi-fi", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "pendente" },
+    { "id": 2, "tema": "Como proteger a rede Wi-Fi de casa: senha, nome da rede e atualização", "keyword": "proteger wi-fi", "categoria": "wi-fi-em-casa", "intencao": "informacional", "situacao": "publicado 2026-12-23", "slug": "como-proteger-wi-fi-de-casa" },
     { "id": 3, "tema": "Quantos aparelhos a internet de casa aguenta ao mesmo tempo", "keyword": "quantos aparelhos wi-fi", "categoria": "guias-praticos", "intencao": "informacional", "situacao": "pendente" },
     { "id": 4, "tema": "Como ler um contrato de internet: o que conferir antes de assinar", "keyword": "contrato de internet", "categoria": "planos-e-escolhas", "intencao": "comercial", "situacao": "pendente" },
     { "id": 5, "tema": "Internet para estudar em casa: aulas online sem interrupção", "keyword": "internet para estudar", "categoria": "trabalho-e-diversao", "intencao": "informacional", "situacao": "pendente" },
